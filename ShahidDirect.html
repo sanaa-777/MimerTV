@@ -4,7 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0a0a0a">
-<meta name="description" content="ميمر TV — بث مباشر مجاني للقنوات والراديو من جميع أنحاء العالم">
+<meta name="description" content="ميمر TV — تعال واستمتع بالبث المباشر مجاناً! آلاف القنوات والراديو من جميع أنحاء العالم">
+
+<!-- Open Graph for WhatsApp, Facebook, Twitter -->
+<meta property="og:title" content="ميمر TV — Mimer TV">
+<meta property="og:description" content="تعال واستمتع بالبث المباشر مجاناً! آلاف القنوات والراديو من جميع أنحاء العالم">
+<meta property="og:image" content="https://sanaa-777.github.io/MimerTV/logo.jpg">
+<meta property="og:url" content="https://sanaa-777.github.io/MimerTV/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ميمر TV">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ميمر TV — Mimer TV">
+<meta name="twitter:description" content="تعال واستمتع بالبث المباشر مجاناً!">
+<meta name="twitter:image" content="https://sanaa-777.github.io/MimerTV/logo.jpg">
+
+<!-- Favicon -->
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+
 <title>ميمر TV — Mimer TV</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,6 +146,8 @@ input{font-family:inherit;outline:none}
 .cd-la{font-size:9px;font-weight:600;padding:2px 6px;background:var(--s2);border-radius:var(--r1);color:var(--t3);text-transform:uppercase;letter-spacing:.3px}
 .cd-fv{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--t3);font-size:14px;transition:.15s;flex-shrink:0;align-self:flex-start}
 .cd-fv:hover{background:var(--s3);color:var(--red)}.cd-fv.on{color:var(--red)}
+.cd-sh{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--t3);font-size:13px;transition:.15s;flex-shrink:0;align-self:flex-start}
+.cd-sh:hover{background:var(--s3);color:var(--blue)}
 
 /* PLAYER */
 .pw{display:none;margin-bottom:24px}.pw.on{display:block}
@@ -169,6 +188,8 @@ input{font-family:inherit;outline:none}
 .ld-dot::before{content:'';width:6px;height:6px;background:#fff;border-radius:50%;animation:pulse 1.5s infinite}
 .ni-fv{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--t3);font-size:18px;transition:.15s}
 .ni-fv:hover{background:var(--s3);color:var(--red)}.ni-fv.on{color:var(--red)}
+.ni-sh{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--t3);font-size:16px;transition:.15s}
+.ni-sh:hover{background:var(--s3);color:var(--blue)}
 
 /* LOADING */
 .ldw{display:none;flex-direction:column;align-items:center;padding:60px 20px;gap:14px}.ldw.on{display:flex}
@@ -294,6 +315,7 @@ input{font-family:inherit;outline:none}
 <span class="ni-tg" id="nowLang"><i class="fas fa-language"></i> —</span>
 <span class="ni-tg" id="nowViewers"><i class="fas fa-eye"></i> —</span>
 <button class="ni-fv" id="nowFavBtn" onclick="toggleFavCurrent()"><i class="far fa-heart"></i></button>
+<button class="ni-sh" id="nowShareBtn" onclick="shareCurrent()"><i class="fas fa-share-nodes"></i></button>
 </div>
 </div>
 </div>
@@ -323,6 +345,17 @@ input{font-family:inherit;outline:none}
 </div>
 </main>
 
+<!-- WELCOME MODAL -->
+<div id="welcomeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<div style="background:var(--s1);border-radius:20px;padding:40px 30px;max-width:400px;width:100%;text-align:center;border:1px solid rgba(255,255,255,.1)">
+<img src="logo.jpg" alt="ميمر TV" style="width:100px;height:100px;border-radius:20px;margin:0 auto 20px;display:block;box-shadow:0 8px 30px rgba(229,9,20,.3)">
+<h2 style="font-size:24px;font-weight:900;margin-bottom:10px">أهلاً بك في ميمر TV</h2>
+<p style="color:var(--t2);font-size:14px;line-height:1.6;margin-bottom:24px">تعال واستمتع بالبث المباشر مجاناً!<br>آلاف القنوات والراديو من جميع أنحاء العالم</p>
+<button onclick="closeWelcome()" style="background:var(--red);color:#fff;border:none;padding:14px 40px;border-radius:var(--rf);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;width:100%"><i class="fas fa-play"></i> ابدأ المشاهدة</button>
+</div>
+</div>
+
+<!-- TOAST -->
 <div class="tst" id="toast"><i class="fas fa-check-circle"></i> <span id="toastText"></span></div>
 
 <script>
@@ -380,6 +413,12 @@ for(const[c,i]of sorted.slice(0,20)){
 try{const d=await fetch(base+'/'+c.toLowerCase()+'.json').then(r=>r.json());d.forEach(ch=>allChannels.push({...ch,_cc:c,_cn:i.country}))}catch{}
 }
 renderChannels(allChannels);showLoader(false);
+// Play shared channel if pending
+if(window._pendingChannel){
+const idx=allChannels.findIndex(ch=>ch.nanoid===window._pendingChannel);
+if(idx>=0){setTimeout(()=>playChannel(idx),500)}
+delete window._pendingChannel;
+}
 for(const[c,i]of sorted.slice(20)){
 try{const d=await fetch(base+'/'+c.toLowerCase()+'.json').then(r=>r.json());d.forEach(ch=>allChannels.push({...ch,_cc:c,_cn:i.country}));if(!activeCountry)renderChannels(allChannels)}catch{}
 }
@@ -420,6 +459,7 @@ ${q?`<span class="cd-q">${q}</span>`:''}
 <div class="cd-ls">${ls.slice(0,3).map(l=>`<span class="cd-la">${l}</span>`).join('')}</div>
 </div>
 <button class="cd-fv ${isF?'on':''}" onclick="event.stopPropagation();toggleFavorite('${ch.nanoid}')"><i class="${isF?'fas':'far'} fa-heart"></i></button>
+<button class="cd-sh" onclick="event.stopPropagation();shareChannel('${ch.nanoid}','${esc(ch.name)}','${ch._cn}')"><i class="fas fa-share-nodes"></i></button>
 </div>
 </article>`}).join('');
 }
@@ -535,6 +575,7 @@ $('sectionTitle').textContent={news:'الأخبار',sports:'الرياضة',ent
 // FAVORITES
 function toggleFavorite(id){const i=favorites.indexOf(id);if(i>=0){favorites.splice(i,1);showToast('أُزيلت من المفضلة','fa-heart-crack')}else{favorites.push(id);showToast('أُضيفت للمفضلة','fa-heart')}localStorage.setItem('mimer_favs',JSON.stringify(favorites));updateFavCount();renderChannels(allChannels)}
 function toggleFavCurrent(){if(activeChannel)toggleFavorite(activeChannel.nanoid)}
+function shareCurrent(){if(activeChannel)shareChannel(activeChannel.nanoid,activeChannel.name,activeChannel._cn)}
 function showFavorites(){const f=allChannels.filter(ch=>favorites.includes(ch.nanoid));$('sectionTitle').textContent='المفضلة';renderChannels(f);closeSidebar()}
 function updateFavCount(){$('favCount').textContent=favorites.length}
 
@@ -548,6 +589,46 @@ function playRandom(){if(allChannels.length)playChannel(Math.random()*allChannel
 function $(id){return document.getElementById(id)}
 function showLoader(v){$('loader').classList.toggle('on',v)}
 function showToast(msg,icon){const t=$('toast');$('toastText').textContent=msg;t.querySelector('i').className='fas '+(icon||'fa-check-circle');t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2500)}
+
+// SHARE
+function shareChannel(id,name,country){
+const url=window.location.origin+window.location.pathname+'?channel='+encodeURIComponent(id);
+const text='تعال واستمتع بمشاهدة '+name+' من '+country+' مجاناً على ميمر TV!';
+if(navigator.share){
+navigator.share({title:'ميمر TV — '+name,text:text,url:url}).catch(()=>{});
+}else{
+const shareUrl='https://wa.me/?text='+encodeURIComponent(text+'\n'+url);
+window.open(shareUrl,'_blank');
+showToast('تم نسخ الرابط','fa-check');
+}
+}
+
+// WELCOME MODAL
+function showWelcome(){
+const modal=$('welcomeModal');
+modal.style.display='flex';
+}
+function closeWelcome(){
+$('welcomeModal').style.display='none';
+localStorage.setItem('mimer_welcomed','1');
+}
+
+// CHECK FOR SHARED LINK OR WELCOME
+(function(){
+const params=new URLSearchParams(window.location.search);
+const channelId=params.get('channel');
+if(channelId){
+// Shared link — show welcome then play
+if(!localStorage.getItem('mimer_welcomed')){
+showWelcome();
+}
+// Will play after channels load
+window._pendingChannel=channelId;
+}else if(!localStorage.getItem('mimer_welcomed')){
+// First visit — show welcome
+setTimeout(showWelcome,500);
+}
+})();
 </script>
 </body>
 </html>
