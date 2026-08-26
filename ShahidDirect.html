@@ -3,538 +3,1586 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="ميمر TV — بث مباشر مجاني للقنوات والراديو من جميع أنحاء العالم">
 <title>ميمر TV — Mimer TV</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
 <style>
+/* ═══════════════════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════════════════ */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
---bg:#0a0a0a;--s1:#141414;--s2:#1e1e1e;--s3:#2a2a2a;--s4:#3a3a3a;
---t1:#f5f5f5;--t2:#b0b0b0;--t3:#707070;
---red:#ff0033;--red2:#ff4466;--blue:#4488ff;--green:#44cc66;--amber:#ffaa00;
---r1:8px;--r2:12px;--r3:16px;--r4:20px;--rf:999px;
---hdr:52px;--sb:230px;
+--bg:#0a0a0a;
+--s1:#111111;
+--s2:#1a1a1a;
+--s3:#242424;
+--s4:#333333;
+--s5:#444444;
+--t1:#f0f0f0;
+--t2:#999999;
+--t3:#666666;
+--red:#e50914;
+--red2:#ff3d47;
+--blue:#4a9eff;
+--green:#46d369;
+--amber:#f5c518;
+--r1:6px;
+--r2:10px;
+--r3:14px;
+--r4:18px;
+--rf:999px;
+--hdr:52px;
+--sb:240px;
+--tr:0.2s cubic-bezier(0.4,0,0.2,1);
 }
-html{scroll-behavior:smooth}
-body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--t1);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--s4);border-radius:3px}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input{font-family:inherit}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Tajawal',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--t1);line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--s5)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;outline:none}
+input{font-family:inherit;outline:none}
+a{color:inherit;text-decoration:none}
 
-/* ═══ HEADER ═══ */
-.hdr{position:fixed;top:0;left:0;right:0;height:var(--hdr);background:rgba(10,10,10,.95);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:300}
-.hb{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-size:16px;transition:.15s;flex-shrink:0}
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+.hdr{
+position:fixed;top:0;left:0;right:0;height:var(--hdr);
+background:rgba(10,10,10,0.96);
+backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+border-bottom:1px solid rgba(255,255,255,0.06);
+display:flex;align-items:center;padding:0 12px;gap:8px;
+z-index:500;
+}
+.hb{
+width:40px;height:40px;
+display:grid;place-items:center;
+border-radius:50%;font-size:16px;
+transition:var(--tr);flex-shrink:0;
+}
 .hb:hover{background:var(--s3)}
-.logo{display:flex;align-items:center;gap:7px;flex-shrink:0;text-decoration:none}
-.logo-i{width:32px;height:20px;background:var(--red);border-radius:4px;display:grid;place-items:center;position:relative;box-shadow:0 0 16px rgba(255,0,51,.3)}
-.logo-i::after{content:'';width:0;height:0;border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:-1px}
-.logo-t{font-size:17px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
-.sbox{flex:1;max-width:520px;margin:0 auto;display:flex;height:38px}
-.sbox input{flex:1;min-width:0;background:var(--s1);border:1.5px solid var(--s3);border-left:none;border-radius:0 var(--rf) var(--rf) 0;padding:0 14px;color:var(--t1);font-size:14px;outline:none;transition:.2s}
-.sbox input:focus{border-color:var(--blue)}
-.sbox input::placeholder{color:var(--t3)}
-.sbox button{width:50px;background:var(--s2);border:1.5px solid var(--s3);border-radius:var(--rf) 0 0 var(--rf);font-size:15px;transition:.15s}
-.sbox button:hover{background:var(--s3)}
-.acts{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.msw{display:flex;background:var(--s1);border-radius:var(--rf);border:1px solid rgba(255,255,255,.06);height:32px;overflow:hidden}
-.msw button{padding:0 12px;font-size:11px;font-weight:700;color:var(--t3);transition:.15s;display:flex;align-items:center;gap:4px;white-space:nowrap}
-.msw button.on{background:var(--red);color:#fff}
+.hb:active{transform:scale(0.92)}
 
-/* ═══ SIDEBAR ═══ */
-.sb{position:fixed;top:var(--hdr);right:0;width:var(--sb);height:calc(100vh - var(--hdr));background:var(--s1);border-left:1px solid rgba(255,255,255,.04);overflow-y:auto;overflow-x:hidden;padding:6px 0;transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:200}
-.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:190}
-.sb-ov.on{display:block}
-.si{display:flex;align-items:center;gap:12px;padding:9px 18px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;transition:.15s}
-.si:hover,.si.on{background:var(--s2);color:var(--t1)}
-.si i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
-.sh{height:1px;background:rgba(255,255,255,.06);margin:6px 14px}
-.stit{padding:8px 18px 4px;font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
-.cr{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;cursor:pointer;transition:.15s}
-.cr:hover,.cr.on{background:var(--s2)}
-.cr-l{display:flex;align-items:center;gap:8px;min-width:0}
-.cr-f{font-size:17px;flex-shrink:0}
-.cr-n{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cr-c{font-size:10px;font-weight:700;color:var(--t3);background:var(--bg);padding:2px 6px;border-radius:var(--rf);flex-shrink:0}
-
-/* ═══ MAIN ═══ */
-.mn{margin-right:var(--sb);margin-top:var(--hdr);min-height:calc(100vh - var(--hdr));padding:18px 20px 40px}
-
-/* ═══ STATS ═══ */
-.sts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-.sc{background:var(--s1);border:1px solid rgba(255,255,255,.04);border-radius:var(--r3);padding:16px;text-align:center;transition:.2s}
-.sc:hover{border-color:rgba(255,255,255,.1);transform:translateY(-2px)}
-.sv{font-size:26px;font-weight:900;background:linear-gradient(135deg,var(--red),var(--red2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.sl{font-size:11px;color:var(--t3);margin-top:2px;font-weight:500}
-
-/* ═══ CHIPS ═══ */
-.chps{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chps::-webkit-scrollbar{display:none}
-.cp{padding:6px 14px;background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:var(--rf);color:var(--t2);font-size:12px;font-weight:600;white-space:nowrap;transition:.15s}
-.cp:hover{background:var(--s2);color:var(--t1)}
-.cp.on{background:var(--t1);color:var(--bg);border-color:transparent}
-
-/* ═══ SECTION ═══ */
-.shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.sht{font-size:17px;font-weight:800;display:flex;align-items:center;gap:7px}
-.sht i{color:var(--red);font-size:15px}
-.shc{font-size:12px;color:var(--t3);font-weight:500}
-
-/* ═══ GRID ═══ */
-.grd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.cd{background:var(--s1);border-radius:var(--r3);overflow:hidden;cursor:pointer;transition:.25s;border:1px solid transparent}
-.cd:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.cd-th{position:relative;aspect-ratio:16/9;background:var(--s2);display:grid;place-items:center;overflow:hidden}
-.cd-th i{font-size:36px;color:var(--t3);opacity:.35;transition:.25s}
-.cd:hover .cd-th i{opacity:.7;transform:scale(1.1)}
-.cd-live{position:absolute;top:7px;right:7px;background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:3px 8px;border-radius:4px;display:flex;align-items:center;gap:4px;letter-spacing:.3px}
-.cd-live::before{content:'';width:5px;height:5px;background:#fff;border-radius:50%;animation:blink 1.5s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.cd-q{position:absolute;top:7px;left:7px;background:rgba(0,0,0,.75);color:#fff;font-size:9px;font-weight:700;padding:3px 7px;border-radius:4px;backdrop-filter:blur(8px)}
-.cd-dur{position:absolute;bottom:7px;left:7px;background:rgba(0,0,0,.8);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px}
-.cd-body{padding:10px 12px;display:flex;gap:8px}
-.cd-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--red),#ff4466);display:grid;place-items:center;font-size:15px;flex-shrink:0}
-.cd-info{flex:1;min-width:0}
-.cd-nm{font-size:12.5px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:3px}
-.cd-mt{font-size:10px;color:var(--t3);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.cd-mt .d{width:3px;height:3px;background:var(--t3);border-radius:50%}
-.cd-ls{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
-.cd-la{font-size:8px;font-weight:600;padding:1px 5px;background:var(--s2);border-radius:3px;color:var(--t3);text-transform:uppercase}
-.cd-fv{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:var(--t3);font-size:13px;transition:.15s;flex-shrink:0;align-self:flex-start}
-.cd-fv:hover{background:var(--s3);color:var(--red)}
-.cd-fv.on{color:var(--red)}
-
-/* ═══ PLAYER ═══ */
-.pw{display:none;margin-bottom:20px}
-.pw.on{display:block}
-.pf{position:relative;width:100%;max-width:960px;margin:0 auto;background:#000;border-radius:var(--r3);overflow:hidden;box-shadow:0 4px 40px rgba(0,0,0,.6)}
-.pf video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#000}
-.pf .oc{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.9));padding:40px 14px 10px;display:flex;align-items:center;gap:8px;opacity:0;transition:.3s}
-.pf:hover .oc{opacity:1}
-.cb{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#fff;font-size:16px;transition:.15s}
-.cb:hover{background:rgba(255,255,255,.15)}
-.cp-bar{flex:1;height:5px;background:rgba(255,255,255,.2);border-radius:3px;cursor:pointer;position:relative}
-.cp-bar:hover{height:7px}
-.cp-fill{height:100%;background:var(--red);border-radius:3px;width:0%;transition:width .1s;position:relative}
-.cp-fill::after{content:'';position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;background:var(--red);border-radius:50%;opacity:0;transition:.15s}
-.cp-bar:hover .cp-fill::after{opacity:1}
-.ct{font-size:11px;color:rgba(255,255,255,.7);font-weight:600;white-space:nowrap;min-width:40px;text-align:center}
-.qp{position:relative}
-.qp-btn{height:30px;padding:0 10px;background:rgba(255,255,255,.12);border-radius:6px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;transition:.15s;white-space:nowrap}
-.qp-btn:hover{background:rgba(255,255,255,.2)}
-.qp-m{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:rgba(20,20,20,.97);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);border-radius:var(--r2);padding:6px 0;min-width:180px;box-shadow:0 8px 40px rgba(0,0,0,.6)}
-.qp-m.on{display:block}
-.qo{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;font-size:12px;color:var(--t2);cursor:pointer;transition:.15s}
-.qo:hover{background:rgba(255,255,255,.06);color:var(--t1)}
-.qo.on{color:var(--blue);font-weight:700}
-.qo-l{display:flex;align-items:center;gap:8px}
-.qb{font-size:9px;font-weight:800;padding:2px 5px;border-radius:3px;letter-spacing:.3px}
-.qb.fhd{background:var(--green);color:#fff}
-.qb.hd{background:var(--blue);color:#fff}
-.qb.sd{background:var(--amber);color:#000}
-.qb.uhd{background:var(--red);color:#fff}
-
-/* NOW INFO */
-.ni{max-width:960px;margin:14px auto 0;padding:0 4px}
-.ni-t{font-size:18px;font-weight:800;line-height:1.3;margin-bottom:8px}
-.ni-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.ni-tg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t3);font-weight:500}
-.ni-tg i{font-size:12px}
-.ld-dot{display:inline-flex;align-items:center;gap:5px;background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:var(--rf)}
-.ld-dot::before{content:'';width:6px;height:6px;background:#fff;border-radius:50%;animation:blink 1.5s infinite}
-.ni-fv{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--t3);font-size:18px;transition:.15s}
-.ni-fv:hover{background:var(--s3);color:var(--red)}
-.ni-fv.on{color:var(--red)}
-
-/* ═══ LOADING ═══ */
-.ldw{display:none;flex-direction:column;align-items:center;padding:60px 20px;gap:14px}
-.ldw.on{display:flex}
-.lr{width:36px;height:36px;border:3px solid var(--s3);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.lt{font-size:13px;color:var(--t3)}
-
-/* ═══ EMPTY ═══ */
-.emp{text-align:center;padding:60px 20px}
-.emp i{font-size:52px;opacity:.2;margin-bottom:14px}
-.emp h3{font-size:17px;margin-bottom:6px}
-.emp p{font-size:13px;color:var(--t3)}
-
-/* ═══ TOAST ═══ */
-.tst{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--s1);border:1px solid rgba(255,255,255,.08);color:var(--t1);padding:10px 20px;border-radius:var(--rf);font-size:13px;font-weight:600;box-shadow:0 4px 24px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:999;white-space:nowrap}
-.tst.on{transform:translateX(-50%) translateY(0)}
-
-/* ═══ RESPONSIVE ═══ */
-@media(max-width:1024px){
-.sb{transform:translateX(100%)}
-.sb.open{transform:translateX(0)}
-.mn{margin-right:0;padding:14px 16px 32px}
-.grd{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+/* Logo */
+.logo{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.logo-icon{
+width:34px;height:22px;
+background:var(--red);
+border-radius:5px;
+display:grid;place-items:center;
+position:relative;
+box-shadow:0 0 20px rgba(229,9,20,0.3);
 }
+.logo-icon::after{
+content:'';width:0;height:0;
+border-left:8px solid #fff;
+border-top:5px solid transparent;
+border-bottom:5px solid transparent;
+margin-inline-start:-2px;
+}
+.logo-text{font-size:18px;font-weight:900;letter-spacing:-0.5px;white-space:nowrap}
+
+/* Search */
+.search-box{
+flex:1;max-width:540px;margin:0 auto;
+display:flex;height:40px;
+}
+.search-box input{
+flex:1;min-width:0;
+background:var(--s1);
+border:1.5px solid var(--s3);
+border-inline-end:none;
+border-radius:0 var(--rf) var(--rf) 0;
+padding:0 16px;
+color:var(--t1);font-size:14px;
+transition:var(--tr);
+}
+.search-box input:focus{border-color:var(--blue)}
+.search-box input::placeholder{color:var(--t3)}
+.search-box button{
+width:52px;
+background:var(--s2);
+border:1.5px solid var(--s3);
+border-radius:var(--rf) 0 0 var(--rf);
+font-size:16px;
+transition:var(--tr);
+display:grid;place-items:center;
+}
+.search-box button:hover{background:var(--s3)}
+
+/* Actions */
+.actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+
+/* Mode Switch */
+.mode-sw{
+display:flex;
+background:var(--s1);
+border-radius:var(--rf);
+border:1px solid rgba(255,255,255,0.06);
+height:34px;overflow:hidden;
+}
+.mode-sw button{
+padding:0 14px;font-size:12px;font-weight:700;
+color:var(--t3);
+transition:var(--tr);
+display:flex;align-items:center;gap:6px;
+white-space:nowrap;
+}
+.mode-sw button:hover{color:var(--t1)}
+.mode-sw button.on{background:var(--red);color:#fff}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar{
+position:fixed;top:var(--hdr);inset-inline-end:0;
+width:var(--sb);height:calc(100vh - var(--hdr));
+background:var(--s1);
+border-inline-start:1px solid rgba(255,255,255,0.04);
+overflow-y:auto;overflow-x:hidden;
+padding:8px 0;
+transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+z-index:400;
+}
+.sidebar-overlay{
+display:none;position:fixed;inset:0;
+background:rgba(0,0,0,0.6);
+z-index:390;
+}
+.sidebar-overlay.on{display:block}
+
+/* Sidebar Items */
+.sb-item{
+display:flex;align-items:center;gap:14px;
+padding:10px 20px;
+font-size:13px;font-weight:500;
+color:var(--t2);
+cursor:pointer;transition:var(--tr);
+}
+.sb-item:hover,.sb-item.on{background:var(--s2);color:var(--t1)}
+.sb-item i{width:20px;text-align:center;font-size:15px;flex-shrink:0}
+.sb-item .badge{
+margin-inline-start:auto;
+background:var(--red);color:#fff;
+font-size:10px;font-weight:700;
+padding:2px 7px;border-radius:var(--rf);
+}
+
+.sb-divider{height:1px;background:rgba(255,255,255,0.06);margin:8px 16px}
+.sb-heading{
+padding:10px 20px 6px;
+font-size:11px;font-weight:700;
+color:var(--t3);
+text-transform:uppercase;
+letter-spacing:0.5px;
+}
+
+/* Country Row */
+.c-row{
+display:flex;align-items:center;justify-content:space-between;
+padding:7px 20px;cursor:pointer;transition:var(--tr);
+}
+.c-row:hover,.c-row.on{background:var(--s2)}
+.c-row-left{display:flex;align-items:center;gap:10px;min-width:0}
+.c-row-flag{font-size:18px;flex-shrink:0;line-height:1}
+.c-row-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-row-count{
+font-size:10px;font-weight:700;
+color:var(--t3);
+background:var(--bg);
+padding:2px 7px;border-radius:var(--rf);
+flex-shrink:0;
+}
+
+/* ═══════════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════════ */
+.main{
+margin-inline-end:var(--sb);
+margin-top:var(--hdr);
+min-height:calc(100vh - var(--hdr));
+padding:20px 24px 48px;
+}
+
+/* ═══════════════════════════════════════════════
+   STATS CARDS
+═══════════════════════════════════════════════ */
+.stats{
+display:grid;grid-template-columns:repeat(3,1fr);
+gap:12px;margin-bottom:24px;
+}
+.stat-card{
+background:var(--s1);
+border:1px solid rgba(255,255,255,0.04);
+border-radius:var(--r3);
+padding:18px 16px;
+text-align:center;
+transition:var(--tr);
+position:relative;overflow:hidden;
+}
+.stat-card::before{
+content:'';position:absolute;top:0;left:0;right:0;height:3px;
+background:linear-gradient(90deg,var(--red),var(--red2));
+opacity:0;transition:var(--tr);
+}
+.stat-card:hover{border-color:rgba(255,255,255,0.1);transform:translateY(-2px)}
+.stat-card:hover::before{opacity:1}
+.stat-value{
+font-size:28px;font-weight:900;
+background:linear-gradient(135deg,var(--red),var(--red2));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+background-clip:text;
+}
+.stat-label{font-size:12px;color:var(--t3);margin-top:4px;font-weight:500}
+
+/* ═══════════════════════════════════════════════
+   FILTER CHIPS
+═══════════════════════════════════════════════ */
+.chips{
+display:flex;gap:8px;margin-bottom:20px;
+overflow-x:auto;padding-bottom:4px;
+scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+padding:7px 16px;
+background:var(--s1);
+border:1px solid rgba(255,255,255,0.06);
+border-radius:var(--rf);
+color:var(--t2);
+font-size:12.5px;font-weight:600;
+white-space:nowrap;
+transition:var(--tr);
+display:flex;align-items:center;gap:6px;
+}
+.chip:hover{background:var(--s2);color:var(--t1)}
+.chip.on{background:var(--t1);color:var(--bg);border-color:transparent}
+.chip i{font-size:12px}
+
+/* ═══════════════════════════════════════════════
+   SECTION HEADER
+═══════════════════════════════════════════════ */
+.section-head{
+display:flex;align-items:center;justify-content:space-between;
+margin-bottom:16px;
+}
+.section-title{
+font-size:18px;font-weight:800;
+display:flex;align-items:center;gap:8px;
+}
+.section-title i{color:var(--red);font-size:16px}
+.section-count{font-size:12px;color:var(--t3);font-weight:500}
+
+/* ═══════════════════════════════════════════════
+   CHANNEL GRID
+═══════════════════════════════════════════════ */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+gap:16px;
+}
+
+/* Channel Card */
+.card{
+background:var(--s1);
+border-radius:var(--r3);
+overflow:hidden;
+cursor:pointer;
+transition:var(--tr);
+border:1px solid transparent;
+}
+.card:hover{
+transform:translateY(-4px);
+border-color:rgba(255,255,255,0.08);
+box-shadow:0 12px 40px rgba(0,0,0,0.5);
+}
+
+/* Thumbnail */
+.card-thumb{
+position:relative;aspect-ratio:16/9;
+background:var(--s2);
+display:grid;place-items:center;
+overflow:hidden;
+}
+.card-thumb i{
+font-size:40px;color:var(--t3);opacity:0.3;
+transition:var(--tr);
+}
+.card:hover .card-thumb i{opacity:0.6;transform:scale(1.1)}
+
+/* Live Badge */
+.card-live{
+position:absolute;top:8px;inset-inline-end:8px;
+background:var(--red);color:#fff;
+font-size:10px;font-weight:800;
+padding:3px 9px;border-radius:var(--r1);
+display:flex;align-items:center;gap:5px;
+letter-spacing:0.3px;
+}
+.card-live::before{
+content:'';width:6px;height:6px;
+background:#fff;border-radius:50%;
+animation:pulse 1.5s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* Quality Badge */
+.card-quality{
+position:absolute;top:8px;inset-inline-start:8px;
+background:rgba(0,0,0,0.75);color:#fff;
+font-size:10px;font-weight:700;
+padding:3px 8px;border-radius:var(--r1);
+backdrop-filter:blur(8px);
+}
+
+/* Card Body */
+.card-body{padding:12px 14px;display:flex;gap:10px}
+
+.card-avatar{
+width:36px;height:36px;
+border-radius:50%;
+background:linear-gradient(135deg,var(--red),#ff4466);
+display:grid;place-items:center;
+font-size:16px;flex-shrink:0;
+}
+
+.card-info{flex:1;min-width:0}
+.card-name{
+font-size:13px;font-weight:700;
+line-height:1.4;
+display:-webkit-box;
+-webkit-line-clamp:2;
+-webkit-box-orient:vertical;
+overflow:hidden;
+margin-bottom:4px;
+}
+.card-meta{
+font-size:11px;color:var(--t3);
+display:flex;align-items:center;gap:6px;
+flex-wrap:wrap;
+}
+.card-meta .sep{
+width:3px;height:3px;
+background:var(--t3);border-radius:50%;
+}
+.card-langs{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.card-lang{
+font-size:9px;font-weight:600;
+padding:2px 6px;
+background:var(--s2);
+border-radius:var(--r1);
+color:var(--t3);
+text-transform:uppercase;
+letter-spacing:0.3px;
+}
+
+/* Favorite Button */
+.card-fav{
+width:30px;height:30px;
+display:grid;place-items:center;
+border-radius:50%;
+color:var(--t3);font-size:14px;
+transition:var(--tr);
+flex-shrink:0;align-self:flex-start;
+}
+.card-fav:hover{background:var(--s3);color:var(--red)}
+.card-fav.on{color:var(--red)}
+
+/* ═══════════════════════════════════════════════
+   VIDEO PLAYER
+═══════════════════════════════════════════════ */
+.player-wrap{display:none;margin-bottom:24px}
+.player-wrap.on{display:block}
+
+.player-frame{
+position:relative;width:100%;max-width:960px;
+margin:0 auto;
+background:#000;
+border-radius:var(--r3);
+overflow:hidden;
+box-shadow:0 8px 40px rgba(0,0,0,0.6);
+}
+.player-frame video{
+width:100%;display:block;
+aspect-ratio:16/9;
+object-fit:contain;
+background:#000;
+}
+
+/* Overlay Controls */
+.player-controls{
+position:absolute;bottom:0;left:0;right:0;
+background:linear-gradient(transparent,rgba(0,0,0,0.92));
+padding:50px 14px 12px;
+display:flex;align-items:center;gap:8px;
+opacity:0;transition:opacity 0.3s;
+}
+.player-frame:hover .player-controls{opacity:1}
+
+.ctrl-btn{
+width:38px;height:38px;
+display:grid;place-items:center;
+border-radius:50%;color:#fff;
+font-size:16px;transition:var(--tr);
+}
+.ctrl-btn:hover{background:rgba(255,255,255,0.15)}
+.ctrl-btn:active{transform:scale(0.9)}
+
+/* Progress Bar */
+.progress-bar{
+flex:1;height:5px;
+background:rgba(255,255,255,0.2);
+border-radius:3px;cursor:pointer;
+position:relative;
+transition:height 0.15s;
+}
+.progress-bar:hover{height:7px}
+.progress-fill{
+height:100%;background:var(--red);
+border-radius:3px;width:0%;
+transition:width 0.1s;
+position:relative;
+}
+.progress-fill::after{
+content:'';position:absolute;
+inset-inline-end:-6px;top:50%;
+transform:translateY(-50%);
+width:14px;height:14px;
+background:var(--red);border-radius:50%;
+opacity:0;transition:opacity 0.15s;
+}
+.progress-bar:hover .progress-fill::after{opacity:1}
+
+.time-display{
+font-size:12px;color:rgba(255,255,255,0.7);
+font-weight:600;white-space:nowrap;
+min-width:45px;text-align:center;
+}
+
+/* Quality Picker */
+.quality-picker{position:relative}
+.quality-btn{
+height:32px;padding:0 12px;
+background:rgba(255,255,255,0.12);
+border-radius:var(--r1);
+color:#fff;font-size:11px;font-weight:700;
+display:flex;align-items:center;gap:6px;
+transition:var(--tr);white-space:nowrap;
+}
+.quality-btn:hover{background:rgba(255,255,255,0.2)}
+
+.quality-menu{
+display:none;position:absolute;
+bottom:calc(100% + 10px);
+inset-inline-end:0;
+background:rgba(17,17,17,0.97);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,0.1);
+border-radius:var(--r2);
+padding:6px 0;min-width:200px;
+box-shadow:0 12px 40px rgba(0,0,0,0.6);
+}
+.quality-menu.on{display:block}
+
+.quality-opt{
+display:flex;align-items:center;justify-content:space-between;
+padding:10px 16px;
+font-size:12px;color:var(--t2);
+cursor:pointer;transition:var(--tr);
+}
+.quality-opt:hover{background:rgba(255,255,255,0.06);color:var(--t1)}
+.quality-opt.on{color:var(--blue);font-weight:700}
+.quality-opt-left{display:flex;align-items:center;gap:10px}
+
+.quality-badge{
+font-size:9px;font-weight:800;
+padding:2px 6px;border-radius:3px;
+letter-spacing:0.3px;
+}
+.quality-badge.uhd{background:var(--red);color:#fff}
+.quality-badge.fhd{background:var(--green);color:#fff}
+.quality-badge.hd{background:var(--blue);color:#fff}
+.quality-badge.sd{background:var(--amber);color:#000}
+
+/* Now Playing Info */
+.now-info{max-width:960px;margin:16px auto 0;padding:0 4px}
+.now-title{font-size:20px;font-weight:800;line-height:1.3;margin-bottom:10px}
+.now-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.now-tag{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t3);font-weight:500}
+.now-tag i{font-size:12px}
+
+.live-indicator{
+display:inline-flex;align-items:center;gap:6px;
+background:var(--red);color:#fff;
+font-size:11px;font-weight:800;
+padding:4px 12px;border-radius:var(--rf);
+}
+.live-indicator::before{
+content:'';width:6px;height:6px;
+background:#fff;border-radius:50%;
+animation:pulse 1.5s infinite;
+}
+
+.now-fav{
+width:36px;height:36px;
+display:grid;place-items:center;
+border-radius:50%;
+color:var(--t3);font-size:18px;
+transition:var(--tr);
+}
+.now-fav:hover{background:var(--s3);color:var(--red)}
+.now-fav.on{color:var(--red)}
+
+/* ═══════════════════════════════════════════════
+   LOADING & EMPTY STATES
+═══════════════════════════════════════════════ */
+.loader{
+display:none;flex-direction:column;
+align-items:center;padding:60px 20px;gap:14px;
+}
+.loader.on{display:flex}
+.loader-ring{
+width:36px;height:36px;
+border:3px solid var(--s3);
+border-top-color:var(--red);
+border-radius:50%;
+animation:spin 0.8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:13px;color:var(--t3)}
+
+.empty-state{text-align:center;padding:60px 20px}
+.empty-state i{font-size:56px;color:var(--s3);margin-bottom:16px}
+.empty-state h3{font-size:18px;margin-bottom:6px}
+.empty-state p{font-size:13px;color:var(--t3)}
+
+/* ═══════════════════════════════════════════════
+   TOAST NOTIFICATION
+═══════════════════════════════════════════════ */
+.toast{
+position:fixed;bottom:24px;left:50%;
+transform:translateX(-50%) translateY(80px);
+background:var(--s1);
+border:1px solid rgba(255,255,255,0.08);
+color:var(--t1);
+padding:12px 24px;border-radius:var(--rf);
+font-size:13px;font-weight:600;
+box-shadow:0 8px 30px rgba(0,0,0,0.5);
+transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+z-index:9999;white-space:nowrap;
+display:flex;align-items:center;gap:8px;
+}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast i{font-size:16px}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — TABLET
+═══════════════════════════════════════════════ */
+@media(max-width:1024px){
+.sidebar{transform:translateX(100%)}
+.sidebar.open{transform:translateX(0)}
+.main{margin-inline-end:0;padding:16px 18px 36px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — MOBILE
+═══════════════════════════════════════════════ */
 @media(max-width:640px){
 :root{--hdr:48px}
 .hdr{padding:0 10px;gap:6px}
-.logo-t{display:none}
-.sbox{max-width:none;margin:0}
-.sbox input{font-size:13px;padding:0 12px}
-.sbox button{width:40px}
-.msw button{padding:0 8px;font-size:10px}
-.mn{padding:10px 10px 28px}
-.sts{gap:6px}
-.sc{padding:12px 8px}
-.sv{font-size:20px}
-.sl{font-size:9px}
-.chps{gap:5px;margin-bottom:12px}
-.cp{padding:5px 11px;font-size:11px}
-.sht{font-size:14px}
-.grd{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
-.cd-body{padding:8px;gap:6px}
-.cd-av{width:28px;height:28px;font-size:13px}
-.cd-nm{font-size:11px}
-.cd-mt{font-size:9px}
-.cd-la{font-size:7px;padding:1px 4px}
-.pf{border-radius:var(--r1)}
-.pf .oc{opacity:1;padding:30px 8px 8px}
-.cb{width:32px;height:32px;font-size:14px}
-.ni-t{font-size:15px}
-.ni-tg{font-size:11px}
+.logo-text{display:none}
+.search-box{max-width:none;margin:0}
+.search-box input{font-size:13px;padding:0 12px}
+.search-box button{width:42px;font-size:14px}
+.mode-sw button{padding:0 10px;font-size:11px}
+.main{padding:12px 12px 32px}
+.stats{gap:8px}
+.stat-card{padding:14px 10px}
+.stat-value{font-size:22px}
+.stat-label{font-size:10px}
+.chips{gap:6px;margin-bottom:14px}
+.chip{padding:6px 12px;font-size:11.5px}
+.section-title{font-size:15px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card-body{padding:10px;gap:8px}
+.card-avatar{width:30px;height:30px;font-size:14px}
+.card-name{font-size:11.5px}
+.card-meta{font-size:10px}
+.card-lang{font-size:8px;padding:1px 5px}
+.player-frame{border-radius:var(--r2)}
+.player-controls{opacity:1;padding:36px 10px 8px}
+.ctrl-btn{width:34px;height:34px;font-size:14px}
+.progress-bar{height:4px}
+.time-display{font-size:11px}
+.quality-btn{height:28px;padding:0 8px;font-size:10px}
+.now-title{font-size:16px}
+.now-meta{gap:10px}
+.now-tag{font-size:11px}
 }
-@media(max-width:380px){
-.grd{grid-template-columns:1fr}
-.msw{height:28px}
-.msw button{padding:0 6px;font-size:9px}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — SMALL MOBILE
+═══════════════════════════════════════════════ */
+@media(max-width:400px){
+.grid{grid-template-columns:1fr 1fr;gap:8px}
+.card-name{font-size:10.5px}
+.card-meta{font-size:9px}
+.mode-sw{height:30px}
+.mode-sw button{padding:0 8px;font-size:10px}
+.actions{gap:2px}
+.hb{width:36px;height:36px;font-size:14px}
 }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
+<!-- ═══════════════ HEADER ═══════════════ -->
 <header class="hdr">
-<button class="hb" onclick="togSB()"><i class="fas fa-bars"></i></button>
-<a class="logo" href="#" onclick="goHome();return false"><div class="logo-i"></div><span class="logo-t">ميمر TV</span></a>
-<form class="sbox" onsubmit="doSearch();return false">
-<input id="sIn" type="search" placeholder="ابحث عن قناة أو دولة..." autocomplete="off">
-<button type="submit"><i class="fas fa-search"></i></button>
+<button class="hb" onclick="toggleSidebar()" aria-label="القائمة">
+<i class="fas fa-bars"></i>
+</button>
+
+<a class="logo" href="#" onclick="goHome();return false">
+<div class="logo-icon"></div>
+<span class="logo-text">ميمر TV</span>
+</a>
+
+<form class="search-box" onsubmit="doSearch();return false">
+<input id="searchInput" type="search" placeholder="ابحث عن قناة، دولة، أو لغة..." autocomplete="off">
+<button type="submit" aria-label="بحث"><i class="fas fa-search"></i></button>
 </form>
-<div class="acts">
-<div class="msw">
-<button class="on" data-m="tv" onclick="setMode('tv')"><i class="fas fa-tv"></i> TV</button>
-<button data-m="radio" onclick="setMode('radio')"><i class="fas fa-radio"></i> راديو</button>
+
+<div class="actions">
+<div class="mode-switch">
+<button class="on" data-mode="tv" onclick="setMode('tv')">
+<i class="fas fa-tv"></i> تلفزيون
+</button>
+<button data-mode="radio" onclick="setMode('radio')">
+<i class="fas fa-radio"></i> راديو
+</button>
 </div>
-<button class="hb" onclick="showFavs()" title="المفضلة"><i class="fas fa-heart"></i></button>
-<button class="hb" onclick="rndPlay()" title="عشوائي"><i class="fas fa-shuffle"></i></button>
+<button class="hb" onclick="showFavorites()" title="المفضلة">
+<i class="fas fa-heart"></i>
+</button>
+<button class="hb" onclick="showRecent()" title="شاهدت مؤخراً">
+<i class="fas fa-clock-rotate-left"></i>
+</button>
+<button class="hb" onclick="playRandom()" title="عشوائي">
+<i class="fas fa-shuffle"></i>
+</button>
 </div>
 </header>
 
-<!-- OVERLAY -->
-<div class="sb-ov" id="sbOv" onclick="closeSB()"></div>
+<!-- ═══════════════ SIDEBAR OVERLAY ═══════════════ -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
-<!-- SIDEBAR -->
-<aside class="sb" id="sb">
-<div class="si on" onclick="goHome()"><i class="fas fa-house"></i> الرئيسية</div>
-<div class="si" onclick="showFavs()"><i class="fas fa-heart"></i> المفضلة</div>
-<div class="si" onclick="showRecent()"><i class="fas fa-clock-rotate-left"></i> شاهدت مؤخراً</div>
-<div class="si" onclick="rndPlay()"><i class="fas fa-shuffle"></i> عشوائي</div>
-<div class="sh"></div>
-<div class="stit">🌍 الدول</div>
-<div id="cList"></div>
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar" id="sidebar">
+<div class="sb-item on" onclick="goHome()">
+<i class="fas fa-house"></i> الرئيسية
+</div>
+<div class="sb-item" onclick="showFavorites()">
+<i class="fas fa-heart"></i> المفضلة
+<span class="badge" id="favCount">0</span>
+</div>
+<div class="sb-item" onclick="showRecent()">
+<i class="fas fa-clock-rotate-left"></i> شاهدت مؤخراً
+</div>
+<div class="sb-item" onclick="playRandom()">
+<i class="fas fa-shuffle"></i> عشوائي
+</div>
+
+<div class="sb-divider"></div>
+<div class="sb-heading">
+<i class="fas fa-globe"></i> الدول
+</div>
+<div id="countryList"></div>
 </aside>
 
-<!-- MAIN -->
-<main class="mn" id="main">
+<!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+<main class="main" id="mainContent">
 
-<!-- PLAYER -->
-<div class="pw" id="pw">
-<div class="pf" id="pf">
-<video id="vid" playsinline preload="auto"></video>
-<div class="oc">
-<button class="cb" id="ppBtn" onclick="togPP()"><i class="fas fa-pause"></i></button>
-<button class="cb" onclick="stopVid()"><i class="fas fa-stop"></i></button>
-<button class="cb" onclick="skip(-10)"><i class="fas fa-backward"></i></button>
-<button class="cb" onclick="skip(10)"><i class="fas fa-forward"></i></button>
-<div class="cp-bar" onclick="seekVid(event)"><div class="cp-fill" id="cpF"></div></div>
-<span class="ct" id="tDisp">--:--</span>
-<div class="qp">
-<button class="qp-btn" onclick="togQM()"><i class="fas fa-sliders"></i> <span id="qLbl">Auto</span></button>
-<div class="qp-m" id="qMenu"></div>
-</div>
-<button class="cb" onclick="togMute()" id="muteBtn"><i class="fas fa-volume-high"></i></button>
-<button class="cb" onclick="goFull()"><i class="fas fa-expand"></i></button>
-</div>
-</div>
-<div class="ni">
-<h1 class="ni-t" id="nTitle">—</h1>
-<div class="ni-r">
-<span class="ld-dot">مباشر</span>
-<span class="ni-tg" id="nCountry"><i class="fas fa-globe"></i> —</span>
-<span class="ni-tg" id="nLang"><i class="fas fa-language"></i> —</span>
-<span class="ni-tg" id="nView"><i class="fas fa-eye"></i> —</span>
-<button class="ni-fv" id="nFav" onclick="togFavCur()"><i class="far fa-heart"></i></button>
-</div>
-</div>
+<!-- PLAYER SECTION -->
+<div class="player-wrap" id="playerWrap">
+<div class="player-frame" id="playerFrame">
+<video id="videoEl" playsinline preload="auto"></video>
+
+<div class="player-controls">
+<button class="ctrl-btn" id="playPauseBtn" onclick="togglePlayPause()">
+<i class="fas fa-pause"></i>
+</button>
+<button class="ctrl-btn" onclick="stopVideo()">
+<i class="fas fa-stop"></i>
+</button>
+<button class="ctrl-btn" onclick="skipTime(-10)" title="ترجيع 10 ثواني">
+<i class="fas fa-backward"></i>
+</button>
+<button class="ctrl-btn" onclick="skipTime(10)" title="تقديم 10 ثواني">
+<i class="fas fa-forward"></i>
+</button>
+
+<div class="progress-bar" onclick="seekVideo(event)">
+<div class="progress-fill" id="progressFill"></div>
 </div>
 
-<!-- HOME -->
-<div id="homeV">
-<div class="sts">
-<div class="sc"><div class="sv" id="sTV">0</div><div class="sl">قناة TV</div></div>
-<div class="sc"><div class="sv" id="sRad">0</div><div class="sl">محطة راديو</div></div>
-<div class="sc"><div class="sv" id="sCo">0</div><div class="sl">دولة</div></div>
+<span class="time-display" id="timeDisplay">--:--</span>
+
+<div class="quality-picker">
+<button class="quality-btn" onclick="toggleQualityMenu()">
+<i class="fas fa-sliders"></i>
+<span id="qualityLabel">Auto</span>
+</button>
+<div class="quality-menu" id="qualityMenu"></div>
 </div>
-<div class="chps" id="chips">
-<button class="cp on" data-c="all" onclick="fCat('all',this)">الكل</button>
-<button class="cp" data-c="news" onclick="fCat('news',this)">أخبار</button>
-<button class="cp" data-c="sports" onclick="fCat('sports',this)">رياضة</button>
-<button class="cp" data-c="ent" onclick="fCat('ent',this)">ترفيه</button>
-<button class="cp" data-c="music" onclick="fCat('music',this)">موسيقى</button>
-<button class="cp" data-c="kids" onclick="fCat('kids',this)">أطفال</button>
-<button class="cp" data-c="rel" onclick="fCat('rel',this)">ديني</button>
-<button class="cp" data-c="movies" onclick="fCat('movies',this)">أفلام</button>
+
+<button class="ctrl-btn" onclick="toggleMute()" id="muteBtn" title="كتم الصوت">
+<i class="fas fa-volume-high"></i>
+</button>
+<button class="ctrl-btn" onclick="toggleFullscreen()" title="ملء الشاشة">
+<i class="fas fa-expand"></i>
+</button>
 </div>
-<div class="shd">
-<h2 class="sht"><i class="fas fa-fire"></i> <span id="secT">جميع القنوات</span></h2>
-<span class="shc" id="secC"></span>
 </div>
-<div class="grd" id="grid"></div>
-<div class="ldw" id="loader"><div class="lr"></div><div class="lt">جاري التحميل...</div></div>
+
+<div class="now-info">
+<h1 class="now-title" id="nowTitle">—</h1>
+<div class="now-meta">
+<span class="live-indicator">
+<i class="fas fa-circle" style="font-size:6px"></i> مباشر
+</span>
+<span class="now-tag" id="nowCountry">
+<i class="fas fa-globe"></i> —
+</span>
+<span class="now-tag" id="nowLang">
+<i class="fas fa-language"></i> —
+</span>
+<span class="now-tag" id="nowViewers">
+<i class="fas fa-eye"></i> —
+</span>
+<button class="now-fav" id="nowFavBtn" onclick="toggleFavCurrent()">
+<i class="far fa-heart"></i>
+</button>
+</div>
+</div>
+</div>
+
+<!-- HOME VIEW -->
+<div id="homeView">
+
+<!-- STATS -->
+<div class="stats">
+<div class="stat-card">
+<div class="stat-value" id="statTV">0</div>
+<div class="stat-label">قناة تلفزيون</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="statRadio">0</div>
+<div class="stat-label">محطة راديو</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="statCountries">0</div>
+<div class="stat-label">دولة</div>
+</div>
+</div>
+
+<!-- FILTER CHIPS -->
+<div class="chips" id="filterChips">
+<button class="chip on" data-cat="all" onclick="filterCategory('all',this)">
+<i class="fas fa-border-all"></i> الكل
+</button>
+<button class="chip" data-cat="news" onclick="filterCategory('news',this)">
+<i class="fas fa-newspaper"></i> أخبار
+</button>
+<button class="chip" data-cat="sports" onclick="filterCategory('sports',this)">
+<i class="fas fa-futbol"></i> رياضة
+</button>
+<button class="chip" data-cat="entertainment" onclick="filterCategory('entertainment',this)">
+<i class="fas fa-masks-theater"></i> ترفيه
+</button>
+<button class="chip" data-cat="music" onclick="filterCategory('music',this)">
+<i class="fas fa-music"></i> موسيقى
+</button>
+<button class="chip" data-cat="kids" onclick="filterCategory('kids',this)">
+<i class="fas fa-children"></i> أطفال
+</button>
+<button class="chip" data-cat="religious" onclick="filterCategory('religious',this)">
+<i class="fas fa-mosque"></i> ديني
+</button>
+<button class="chip" data-cat="movies" onclick="filterCategory('movies',this)">
+<i class="fas fa-clapperboard"></i> أفلام
+</button>
+</div>
+
+<!-- SECTION HEADER -->
+<div class="section-head">
+<h2 class="section-title">
+<i class="fas fa-fire"></i>
+<span id="sectionTitle">جميع القنوات</span>
+</h2>
+<span class="section-count" id="sectionCount"></span>
+</div>
+
+<!-- CHANNELS GRID -->
+<div class="grid" id="channelsGrid"></div>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+<div class="loader-ring"></div>
+<div class="loader-text">جاري تحميل القنوات...</div>
+</div>
+
 </div>
 </main>
 
-<div class="tst" id="toast"></div>
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastText"></span></div>
 
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
 <script>
-/* ═══ STATE ═══ */
-let mode='tv',actC=null,actCh=null,tvM=null,radM=null,chs=[],hls=null,playing=false;
-let favs=JSON.parse(localStorage.getItem('mf')||'[]');
-let recent=JSON.parse(localStorage.getItem('mr')||'[]');
-let qLevels=[];
-const BT='https://raw.githubusercontent.com/famelack/famelack-data/main/tv';
-const BR='https://raw.githubusercontent.com/famelack/famelack-data/main/radio';
+/* ═══════════════════════════════════════════════
+   STATE MANAGEMENT
+═══════════════════════════════════════════════ */
+let currentMode = 'tv';
+let activeCountry = null;
+let activeChannel = null;
+let tvMetadata = null;
+let radioMetadata = null;
+let allChannels = [];
+let hlsInstance = null;
+let isPlaying = false;
+let favorites = JSON.parse(localStorage.getItem('mimer_favs') || '[]');
+let recentChannels = JSON.parse(localStorage.getItem('mimer_recent') || '[]');
+let qualityLevels = [];
 
-/* ═══ BOOT ═══ */
-(async()=>{
-showL(true);
-try{
-const[tb,rb]=await Promise.all([
-fetch(BT+'/compressed/countries_metadata.json').then(r=>r.blob()),
-fetch(BR+'/compressed/countries_metadata.json').then(r=>r.blob())
+const BASE_TV = 'https://raw.githubusercontent.com/famelack/famelack-data/main/tv';
+const BASE_RADIO = 'https://raw.githubusercontent.com/famelack/famelack-data/main/radio';
+
+/* ═══════════════════════════════════════════════
+   INITIALIZATION
+═══════════════════════════════════════════════ */
+(async function boot() {
+showLoader(true);
+try {
+const [tvBlob, radioBlob] = await Promise.all([
+fetch(BASE_TV + '/compressed/countries_metadata.json').then(r => r.blob()),
+fetch(BASE_RADIO + '/compressed/countries_metadata.json').then(r => r.blob())
 ]);
-tvM=JSON.parse(await gz(tb));
-radM=JSON.parse(await gz(rb));
-updStats();renderCL();await loadAll();
-}catch(e){console.error(e);toast('خطأ في التحميل')}
-showL(false);
+tvMetadata = JSON.parse(await decompressGzip(tvBlob));
+radioMetadata = JSON.parse(await decompressGzip(radioBlob));
+updateStats();
+renderCountryList();
+updateFavCount();
+await loadAllChannels();
+} catch (e) {
+console.error('Boot error:', e);
+showToast('خطأ في تحميل البيانات', 'fa-exclamation-triangle');
+}
+showLoader(false);
 })();
 
-async function gz(b){const ds=new DecompressionStream('gzip');return await new Response(b.stream().pipeThrough(ds)).text()}
-
-/* ═══ STATS ═══ */
-function updStats(){
-const tc=Object.values(tvM).filter(c=>c.hasChannels),rc=Object.values(radM).filter(c=>c.hasChannels);
-$('sTV').textContent=tc.reduce((s,c)=>s+c.channelCount,0).toLocaleString();
-$('sRad').textContent=rc.reduce((s,c)=>s+c.channelCount,0).toLocaleString();
-$('sCo').textContent=new Set([...tc.map(c=>c.country),...rc.map(c=>c.country)]).size;
+async function decompressGzip(blob) {
+const ds = new DecompressionStream('gzip');
+return await new Response(blob.stream().pipeThrough(ds)).text();
 }
 
-/* ═══ COUNTRY LIST ═══ */
-function renderCL(){
-const meta=mode==='tv'?tvM:radM;
-const list=Object.entries(meta).filter(([,v])=>v.hasChannels&&v.channelCount>0).sort((a,b)=>a[1].country.localeCompare(b[1].country));
-$('cList').innerHTML=list.map(([c,v])=>`<div class="cr ${actC===c?'on':''}" onclick="selC('${c}')"><div class="cr-l"><span class="cr-f">${fl(c)}</span><span class="cr-n">${v.country}</span></div><span class="cr-c">${v.channelCount}</span></div>`).join('');
+/* ═══════════════════════════════════════════════
+   STATS
+═══════════════════════════════════════════════ */
+function updateStats() {
+const tvCountries = Object.values(tvMetadata).filter(c => c.hasChannels);
+const radioCountries = Object.values(radioMetadata).filter(c => c.hasChannels);
+
+$('statTV').textContent = tvCountries.reduce((sum, c) => sum + c.channelCount, 0).toLocaleString();
+$('statRadio').textContent = radioCountries.reduce((sum, c) => sum + c.channelCount, 0).toLocaleString();
+$('statCountries').textContent = new Set([
+...tvCountries.map(c => c.country),
+...radioCountries.map(c => c.country)
+]).size;
 }
 
-function fl(c){
-const m={SA:'🇸🇦',AE:'🇦🇪',EG:'🇪🇬',IQ:'🇮🇶',JO:'🇯🇴',KW:'🇰🇼',QA:'🇶🇦',BH:'🇧🇭',OM:'🇴🇲',YE:'🇾🇪',SY:'🇸🇾',LB:'🇱🇧',PS:'🇵🇸',MA:'🇲🇦',TN:'🇹🇳',DZ:'🇩🇿',LY:'🇱🇾',SD:'🇸🇩',US:'🇺🇸',GB:'🇬🇧',FR:'🇫🇷',DE:'🇩🇪',IT:'🇮🇹',ES:'🇪🇸',TR:'🇹🇷',IN:'🇮🇳',PK:'🇵🇰',BD:'🇧🇩',ID:'🇮🇩',MY:'🇲🇾',CN:'🇨🇳',JP:'🇯🇵',KR:'🇰🇷',BR:'🇧🇷',MX:'🇲🇽',AR:'🇦🇷',RU:'🇷🇺',UA:'🇺🇦',AU:'🇦🇺',CA:'🇨🇦',NL:'🇳🇱',SE:'🇸🇪',PL:'🇵🇱',PT:'🇵🇹',GR:'🇬🇷',RO:'🇷🇴',CZ:'🇨🇿',HU:'🇭🇺',CH:'🇨🇭',AT:'🇦🇹',BE:'🇧🇪',DK:'🇩🇰',FI:'🇫🇮',NO:'🇳🇴',IE:'🇮🇪',NZ:'🇳🇿',ZA:'🇿🇦',NG:'🇳🇬',KE:'🇰🇪',GH:'🇬🇭',TH:'🇹🇭',VN:'🇻🇳',PH:'🇵🇭',SG:'🇸🇬',KH:'🇰🇭',LA:'🇱🇦',MM:'🇲🇲',NP:'🇳🇵',LK:'🇱🇰',AF:'🇦🇫',IR:'🇮🇷',IL:'🇮🇱',CY:'🇨🇾',MT:'🇲🇹',IS:'🇮🇸',SK:'🇸🇰',BG:'🇧🇬',HR:'🇭🇷',RS:'🇷🇸',BA:'🇧🇦',AL:'🇦🇱',MK:'🇲🇰',ME:'🇲🇪',GE:'🇬🇪',AM:'🇦🇲',AZ:'🇦🇿',KZ:'🇰🇿',UZ:'🇺🇿',EE:'🇪🇪',LV:'🇱🇻',LT:'🇱🇹',LU:'🇱🇺'};
-return m[c]||'🏳️';
+/* ═══════════════════════════════════════════════
+   COUNTRY LIST
+═══════════════════════════════════════════════ */
+function renderCountryList() {
+const meta = currentMode === 'tv' ? tvMetadata : radioMetadata;
+const countries = Object.entries(meta)
+.filter(([, v]) => v.hasChannels && v.channelCount > 0)
+.sort((a, b) => a[1].country.localeCompare(b[1].country));
+
+$('countryList').innerHTML = countries.map(([code, info]) => `
+<div class="c-row ${activeCountry === code ? 'on' : ''}" onclick="selectCountry('${code}')">
+<div class="c-row-left">
+<span class="c-row-flag">${getFlag(code)}</span>
+<span class="c-row-name">${info.country}</span>
+</div>
+<span class="c-row-count">${info.channelCount}</span>
+</div>
+`).join('');
 }
 
-/* ═══ LOAD CHANNELS ═══ */
-async function loadAll(){
-showL(true);chs=[];
-const meta=mode==='tv'?tvM:radM,base=mode==='tv'?BT+'/raw/countries':BR+'/raw/countries';
-const sorted=Object.entries(meta).filter(([,v])=>v.hasChannels&&v.channelCount>0).sort((a,b)=>a[1].country.localeCompare(b[1].country));
-// Load first 20 fast
-for(const[c,i]of sorted.slice(0,20)){
-try{const d=await fetch(base+'/'+c.toLowerCase()+'.json').then(r=>r.json());d.forEach(ch=>chs.push({...ch,_c:c,_n:i.country}))}catch{}
+function getFlag(code) {
+const flags = {
+SA:'\u{1F1F8}\u{1F1E6}',AE:'\u{1F1E6}\u{1F1EA}',EG:'\u{1F1EA}\u{1F1EC}',IQ:'\u{1F1EE}\u{1F1F6}',
+JO:'\u{1F1EF}\u{1F1F4}',KW:'\u{1F1F0}\u{1F1FC}',QA:'\u{1F1F6}\u{1F1E6}',BH:'\u{1F1E7}\u{1F1ED}',
+OM:'\u{1F1F4}\u{1F1F2}',YE:'\u{1F1FE}\u{1F1EA}',SY:'\u{1F1F8}\u{1F1FE}',LB:'\u{1F1F1}\u{1F1E7}',
+PS:'\u{1F1F5}\u{1F1F8}',MA:'\u{1F1F2}\u{1F1E6}',TN:'\u{1F1F9}\u{1F1F3}',DZ:'\u{1F1E9}\u{1F1FF}',
+LY:'\u{1F1F1}\u{1F1FE}',SD:'\u{1F1F8}\u{1F1E9}',US:'\u{1F1FA}\u{1F1F8}',GB:'\u{1F1EC}\u{1F1E7}',
+FR:'\u{1F1EB}\u{1F1F7}',DE:'\u{1F1E9}\u{1F1EA}',IT:'\u{1F1EE}\u{1F1F9}',ES:'\u{1F1EA}\u{1F1F8}',
+TR:'\u{1F1F9}\u{1F1F7}',IN:'\u{1F1EE}\u{1F1F3}',PK:'\u{1F1F5}\u{1F1F0}',BD:'\u{1F1E7}\u{1F1E9}',
+ID:'\u{1F1EE}\u{1F1E9}',MY:'\u{1F1F2}\u{1F1FE}',CN:'\u{1F1E8}\u{1F1F3}',JP:'\u{1F1EF}\u{1F1F5}',
+KR:'\u{1F1F0}\u{1F1F7}',BR:'\u{1F1E7}\u{1F1F7}',MX:'\u{1F1F2}\u{1F1FD}',AR:'\u{1F1E6}\u{1F1F7}',
+RU:'\u{1F1F7}\u{1F1FA}',UA:'\u{1F1FA}\u{1F1E6}',AU:'\u{1F1E6}\u{1F1FA}',CA:'\u{1F1E8}\u{1F1E6}',
+NL:'\u{1F1F3}\u{1F1F1}',SE:'\u{1F1F8}\u{1F1EA}',PL:'\u{1F1F5}\u{1F1F1}',PT:'\u{1F1F5}\u{1F1F9}',
+GR:'\u{1F1EC}\u{1F1F7}',RO:'\u{1F1F7}\u{1F1F4}',CZ:'\u{1F1E8}\u{1F1FF}',HU:'\u{1F1ED}\u{1F1FA}',
+CH:'\u{1F1E8}\u{1F1ED}',AT:'\u{1F1E6}\u{1F1F9}',BE:'\u{1F1E7}\u{1F1EA}',DK:'\u{1F1E9}\u{1F1F0}',
+FI:'\u{1F1EB}\u{1F1EE}',NO:'\u{1F1F3}\u{1F1F4}',IE:'\u{1F1EE}\u{1F1EA}',NZ:'\u{1F1F3}\u{1F1FF}',
+ZA:'\u{1F1FF}\u{1F1E6}',NG:'\u{1F1F3}\u{1F1EC}',KE:'\u{1F1F0}\u{1F1EA}',GH:'\u{1F1EC}\u{1F1ED}',
+TH:'\u{1F1F9}\u{1F1ED}',VN:'\u{1F1FB}\u{1F1F3}',PH:'\u{1F1F5}\u{1F1ED}',SG:'\u{1F1F8}\u{1F1EC}',
+IL:'\u{1F1EE}\u{1F1F1}',IR:'\u{1F1EE}\u{1F1F7}',AF:'\u{1F1E6}\u{1F1EB}'
+};
+return flags[code] || '\u{1F30D}';
 }
-renderGrid(chs);showL(false);
-// Rest in background
-for(const[c,i]of sorted.slice(20)){
-try{const d=await fetch(base+'/'+c.toLowerCase()+'.json').then(r=>r.json());d.forEach(ch=>chs.push({...ch,_c:c,_n:i.country}));if(!actC)renderGrid(chs)}catch{}
+
+/* ═══════════════════════════════════════════════
+   LOAD CHANNELS
+═══════════════════════════════════════════════ */
+async function loadAllChannels() {
+showLoader(true);
+allChannels = [];
+
+const meta = currentMode === 'tv' ? tvMetadata : radioMetadata;
+const baseUrl = currentMode === 'tv'
+? BASE_TV + '/raw/countries'
+: BASE_RADIO + '/raw/countries';
+
+const countries = Object.entries(meta)
+.filter(([, v]) => v.hasChannels && v.channelCount > 0)
+.sort((a, b) => a[1].country.localeCompare(b[1].country));
+
+// Load first 20 countries for fast initial display
+for (const [code, info] of countries.slice(0, 20)) {
+try {
+const data = await fetch(baseUrl + '/' + code.toLowerCase() + '.json').then(r => r.json());
+data.forEach(ch => allChannels.push({
+...ch,
+_countryCode: code,
+_countryName: info.country
+}));
+} catch (e) {
+console.error('Load error for ' + code + ':', e);
 }
 }
 
-async function loadC(code){
-showL(true);chs=[];
-const meta=mode==='tv'?tvM:radM,info=meta[code],base=mode==='tv'?BT+'/raw/countries':BR+'/raw/countries';
-try{const d=await fetch(base+'/'+code.toLowerCase()+'.json').then(r=>r.json());d.forEach(ch=>chs.push({...ch,_c:code,_n:info.country}));renderGrid(chs)}catch{toast('خطأ')}
-showL(false);
+renderChannels(allChannels);
+showLoader(false);
+
+// Load remaining countries in background
+for (const [code, info] of countries.slice(20)) {
+try {
+const data = await fetch(baseUrl + '/' + code.toLowerCase() + '.json').then(r => r.json());
+data.forEach(ch => allChannels.push({
+...ch,
+_countryCode: code,
+_countryName: info.country
+}));
+if (!activeCountry) renderChannels(allChannels);
+} catch (e) {}
+}
 }
 
-/* ═══ RENDER GRID ═══ */
-function renderGrid(list){
-const g=$('grid');$('secC').textContent=list.length+' قناة';
-if(!list.length){g.innerHTML='<div class="emp" style="grid-column:1/-1"><i class="fas fa-satellite-dish"></i><h3>لا توجد قنوات</h3><p>جرب تغيير الفلتر</p></div>';return}
-g.innerHTML=list.slice(0,100).map((ch,i)=>{
-const st=ch.sources?.streams||[],ls=(ch.languages||[]).map(ln),isF=favs.includes(ch.nanoid),q=gQ(st);
-return`<article class="cd" onclick="play(${i})"><div class="cd-th"><i class="fas ${mode==='tv'?'fa-tv':'fa-radio'}"></i><span class="cd-live">LIVE</span>${q?`<span class="cd-q">${q}</span>`:''}</div><div class="cd-body"><div class="cd-av">${fl(ch._c)}</div><div class="cd-info"><div class="cd-nm">${esc(ch.name)}</div><div class="cd-mt"><span>${ch._n}</span><span class="d"></span><span>${st.length?'بث مباشر':'يوتيوب'}</span>${ch.isGeoBlocked?'<span class="d"></span><span>🔒</span>':''}</div><div class="cd-ls">${ls.slice(0,3).map(l=>`<span class="cd-la">${l}</span>`).join('')}</div></div><button class="cd-fv ${isF?'on':''}" onclick="event.stopPropagation();togFav('${ch.nanoid}')"><i class="${isF?'fas':'far'} fa-heart"></i></button></div></article>`}).join('');
+async function loadCountryChannels(countryCode) {
+showLoader(true);
+allChannels = [];
+
+const meta = currentMode === 'tv' ? tvMetadata : radioMetadata;
+const info = meta[countryCode];
+const baseUrl = currentMode === 'tv'
+? BASE_TV + '/raw/countries'
+: BASE_RADIO + '/raw/countries';
+
+try {
+const data = await fetch(baseUrl + '/' + countryCode.toLowerCase() + '.json').then(r => r.json());
+data.forEach(ch => allChannels.push({
+...ch,
+_countryCode: countryCode,
+_countryName: info.country
+}));
+renderChannels(allChannels);
+} catch (e) {
+console.error('Load error:', e);
+showToast('خطأ في تحميل القنوات', 'fa-exclamation-triangle');
 }
 
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
-function ln(c){const m={ara:'عربي',eng:'إنجليزي',fra:'فرنسي',spa:'إسباني',deu:'ألماني',ita:'إيطالي',por:'برتغالي',rus:'روسي',zho:'صيني',jpn:'ياباني',kor:'كوري',hin:'هندي',tur:'تركي',fas:'فارسي',urd:'أردو',ind:'إندونيسي',tha:'تايلاندي',vie:'فيتنامي',msa:'ماليزي',tgl:'فلبيني',nld:'هولندي',swe:'سويدي',nor:'نرويجي',dan:'دنماركي',fin:'فلندي',pol:'بولندي',ces:'تشيكي',ell:'يوناني',ron:'روماني',hun:'مجري',hrv:'كرواتي',srp:'صربي',bul:'بلغاري'};return m[c]||c}
-function gQ(st){for(const u of st){if(/2160|4k|uhd/i.test(u))return'4K';if(/1080|fhd/i.test(u))return'FHD';if(/720|hd/i.test(u))return'HD';if(/480/i.test(u))return'480p';if(/360/i.test(u))return'360p'}return st.length?'HD':''}
+showLoader(false);
+}
 
-/* ═══ PLAY ═══ */
-function play(i){
-const ch=chs[i];if(!ch)return;actCh=ch;
+/* ═══════════════════════════════════════════════
+   RENDER CHANNELS
+═══════════════════════════════════════════════ */
+function renderChannels(channels) {
+const grid = $('channelsGrid');
+$('sectionCount').textContent = channels.length + ' قناة';
+
+if (!channels.length) {
+grid.innerHTML = `
+<div class="empty-state" style="grid-column:1/-1">
+<i class="fas fa-satellite-dish"></i>
+<h3>لا توجد قنوات</h3>
+<p>جرب تغيير الفلتر أو اختر دولة أخرى</p>
+</div>
+`;
+return;
+}
+
+grid.innerHTML = channels.slice(0, 120).map((ch, index) => {
+const streams = ch.sources?.streams || [];
+const languages = (ch.languages || []).map(getLangName);
+const isFav = favorites.includes(ch.nanoid);
+const quality = guessQuality(streams);
+
+return `
+<article class="card" onclick="playChannel(${index})">
+<div class="card-thumb">
+<i class="fas ${currentMode === 'tv' ? 'fa-tv' : 'fa-radio'}"></i>
+<span class="card-live">LIVE</span>
+${quality ? '<span class="card-quality">' + quality + '</span>' : ''}
+</div>
+<div class="card-body">
+<div class="card-avatar">${getFlag(ch._countryCode)}</div>
+<div class="card-info">
+<div class="card-name">${escapeHtml(ch.name)}</div>
+<div class="card-meta">
+<span>${ch._countryName}</span>
+<span class="sep"></span>
+<span>${streams.length ? 'بث مباشر' : 'يوتيوب'}</span>
+${ch.isGeoBlocked ? '<span class="sep"></span><span><i class="fas fa-lock"></i></span>' : ''}
+</div>
+<div class="card-langs">
+${languages.slice(0, 3).map(l => '<span class="card-lang">' + l + '</span>').join('')}
+</div>
+</div>
+<button class="card-fav ${isFav ? 'on' : ''}" onclick="event.stopPropagation(); toggleFavorite(\'' + ch.nanoid + '\')">
+<i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+</button>
+</div>
+</article>
+`;
+}).join('');
+}
+
+function escapeHtml(str) {
+const div = document.createElement('div');
+div.textContent = str;
+return div.innerHTML;
+}
+
+function getLangName(code) {
+const langs = {
+ara:'عربي',eng:'إنجليزي',fra:'فرنسي',spa:'إسباني',deu:'ألماني',
+ita:'إيطالي',por:'برتغالي',rus:'روسي',zho:'صيني',jpn:'ياباني',
+kor:'كوري',hin:'هندي',tur:'تركي',fas:'فارسي',urd:'أردو',
+ind:'إندونيسي',tha:'تايلاندي',vie:'فيتنامي',msa:'ماليزي',
+tgl:'فلبيني',nld:'هولندي',swe:'سويدي',nor:'نرويجي',dan:'دنماركي',
+fin:'فلندي',pol:'بولندي',ces:'تشيكي',ell:'يوناني',ron:'روماني',
+hun:'مجري',hrv:'كرواتي',srp:'صربي',bul:'بلغاري'
+};
+return langs[code] || code;
+}
+
+function guessQuality(streams) {
+for (const url of streams) {
+if (/2160|4k|uhd/i.test(url)) return '4K';
+if (/1080|fhd/i.test(url)) return 'FHD';
+if (/720|hd/i.test(url)) return 'HD';
+if (/480/i.test(url)) return '480p';
+if (/360/i.test(url)) return '360p';
+}
+return streams.length ? 'HD' : '';
+}
+
+/* ═══════════════════════════════════════════════
+   PLAY CHANNEL
+═══════════════════════════════════════════════ */
+function playChannel(index) {
+const ch = allChannels[index];
+if (!ch) return;
+
+activeChannel = ch;
+
 // Add to recent
-recent=recent.filter(r=>r.id!==ch.nanoid);
-recent.unshift({id:ch.nanoid,name:ch.name,country:ch._n,code:ch._c,time:Date.now()});
-if(recent.length>50)recent=recent.slice(0,50);
-localStorage.setItem('mr',JSON.stringify(recent));
-
-const st=ch.sources?.streams||[],yt=ch.sources?.youtube||[];
-$('homeV').style.display='none';$('pw').classList.add('on');
-$('nTitle').textContent=ch.name;
-$('nCountry').innerHTML=`<i class="fas fa-globe"></i> ${ch._n}`;
-$('nLang').innerHTML=`<i class="fas fa-language"></i> ${(ch.languages||[]).map(ln).join('، ')||'—'}`;
-$('nView').innerHTML=`<i class="fas fa-eye"></i> ${(Math.random()*8000|0).toLocaleString()} مشاهد`;
-const fb=$('nFav'),isF=favs.includes(ch.nanoid);fb.className=`ni-fv ${isF?'on':''}`;fb.innerHTML=`<i class="${isF?'fas':'far'} fa-heart"></i>`;
-
-// Destroy old
-if(hls){hls.destroy();hls=null}
-const v=$('vid');v.pause();v.removeAttribute('src');v.load();
-qLevels=[];$('qMenu').innerHTML='';$('qLbl').textContent='Auto';
-
-if(st.length){
-const url=st[0];
-if(url.includes('.m3u8')&&Hls.isSupported()){
-hls=new Hls({
-maxMaxBufferLength:60,
-maxBufferLength:30,
-maxBufferSize:60*1000*1000,
-maxBufferHole:0.5,
-lowLatencyMode:false,
-startLevel:-1,
-capLevelToPlayerSize:true,
-enableWorker:true
+recentChannels = recentChannels.filter(r => r.id !== ch.nanoid);
+recentChannels.unshift({
+id: ch.nanoid,
+name: ch.name,
+country: ch._countryName,
+code: ch._countryCode,
+time: Date.now()
 });
-hls.loadSource(url);hls.attachMedia(v);
-hls.on(Hls.Events.MANIFEST_PARSED,(_,d)=>{
-qLevels=hls.levels;buildQM(qLevels);v.play().catch(()=>{});
+if (recentChannels.length > 50) recentChannels = recentChannels.slice(0, 50);
+localStorage.setItem('mimer_recent', JSON.stringify(recentChannels));
+
+const streams = ch.sources?.streams || [];
+const youtube = ch.sources?.youtube || [];
+
+// Show player
+$('homeView').style.display = 'none';
+$('playerWrap').classList.add('on');
+
+// Update info
+$('nowTitle').textContent = ch.name;
+$('nowCountry').innerHTML = '<i class="fas fa-globe"></i> ' + ch._countryName;
+$('nowLang').innerHTML = '<i class="fas fa-language"></i> ' + (ch.languages || []).map(getLangName).join('، ') || '—';
+$('nowViewers').innerHTML = '<i class="fas fa-eye"></i> ' + (Math.random() * 8000 | 0).toLocaleString() + ' مشاهد';
+
+// Update favorite button
+const favBtn = $('nowFavBtn');
+const isFav = favorites.includes(ch.nanoid);
+favBtn.className = 'now-fav ' + (isFav ? 'on' : '');
+favBtn.innerHTML = '<i class="' + (isFav ? 'fas' : 'far') + ' fa-heart"></i>';
+
+// Destroy old HLS instance
+if (hlsInstance) {
+hlsInstance.destroy();
+hlsInstance = null;
+}
+
+// Reset video
+const video = $('videoEl');
+video.pause();
+video.removeAttribute('src');
+video.load();
+
+// Reset quality menu
+qualityLevels = [];
+$('qualityMenu').innerHTML = '';
+$('qualityLabel').textContent = 'Auto';
+
+if (streams.length) {
+const url = streams[0];
+
+if (url.includes('.m3u8') && Hls.isSupported()) {
+// HLS playback with optimized settings
+hlsInstance = new Hls({
+maxMaxBufferLength: 60,
+maxBufferLength: 30,
+maxBufferSize: 60 * 1000 * 1000,
+maxBufferHole: 0.5,
+lowLatencyMode: false,
+startLevel: -1,
+capLevelToPlayerSize: true,
+enableWorker: true,
+backBufferLength: 30
 });
-hls.on(Hls.Events.LEVEL_SWITCHED,(_,d)=>{
-const lv=hls.levels[d.level];if(lv)$('qLbl').textContent=lv.height+'p';
+
+hlsInstance.loadSource(url);
+hlsInstance.attachMedia(video);
+
+hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
+qualityLevels = hlsInstance.levels;
+buildQualityMenu(qualityLevels);
+video.play().catch(function() {});
 });
-hls.on(Hls.Events.ERROR,(_,d)=>{
-if(d.fatal){
-if(d.type===Hls.ErrorTypes.NETWORK_ERROR){hls.startLoad();toast('إعادة المحاولة...')}
-else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){hls.recoverMediaError();toast('إصلاح البث...')}
+
+hlsInstance.on(Hls.Events.LEVEL_SWITCHED, function(event, data) {
+const level = hlsInstance.levels[data.level];
+if (level) $('qualityLabel').textContent = level.height + 'p';
+});
+
+hlsInstance.on(Hls.Events.ERROR, function(event, data) {
+if (data.fatal) {
+if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+hlsInstance.startLoad();
+showToast('إعادة المحاولة...', 'fa-sync');
+} else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+hlsInstance.recoverMediaError();
+showToast('إصلاح البث...', 'fa-wrench');
+}
 }
 });
-}else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>{})}
-else{v.src=url;v.play().catch(()=>{})}
-}else if(yt.length){window.open(yt[0].replace('embed/','watch?v='),'_blank');toast('تم فتح يوتيوب');return}
 
-playing=true;updPP();window.scrollTo({top:0,behavior:'smooth'});toast('جاري تشغيل: '+ch.name);
+} else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+// Native HLS (Safari)
+video.src = url;
+video.play().catch(function() {});
+} else {
+// Direct playback
+video.src = url;
+video.play().catch(function() {});
 }
 
-/* ═══ QUALITY MENU ═══ */
-function buildQM(levels){
-let h='<div class="qo on" data-l="-1" onclick="pickQ(-1,this)"><span class="qo-l"><i class="fas fa-bolt"></i> تلقائي</span><span>Auto</span></div>';
-const seen=new Set();
-for(let i=levels.length-1;i>=0;i--){
-const ht=levels[i].height;if(seen.has(ht))continue;seen.add(ht);
-let b='';if(ht>=2160)b='<span class="qb uhd">4K</span>';else if(ht>=1080)b='<span class="qb fhd">FHD</span>';else if(ht>=720)b='<span class="qb hd">HD</span>';else b='<span class="qb sd">SD</span>';
-const br=Math.round(levels[i].bitrate/1000);
-h+=`<div class="qo" data-l="${i}" onclick="pickQ(${i},this)"><span class="qo-l">${b} ${ht}p</span><span>${br}k</span></div>`;
-}
-$('qMenu').innerHTML=h;
+} else if (youtube.length) {
+// YouTube — open in new tab
+window.open(youtube[0].replace('embed/', 'watch?v='), '_blank');
+showToast('تم فتح يوتيوب', 'fa-youtube');
+return;
 }
 
-function pickQ(l,el){
-if(!hls)return;
-hls.currentLevel=l;
-document.querySelectorAll('.qo').forEach(o=>o.classList.remove('on'));
-el.classList.add('on');
-$('qLbl').textContent=l===-1?'Auto':hls.levels[l].height+'p';
-$('qMenu').classList.remove('on');
-toast(l===-1?'الجودة: تلقائي':`الجودة: ${hls.levels[l].height}p`);
+isPlaying = true;
+updatePlayPauseBtn();
+window.scrollTo({ top: 0, behavior: 'smooth' });
+showToast('جاري تشغيل: ' + ch.name, 'fa-play');
 }
 
-function togQM(){$('qMenu').classList.toggle('on')}
-document.addEventListener('click',e=>{if(!e.target.closest('.qp'))$('qMenu')?.classList.remove('on')});
+/* ═══════════════════════════════════════════════
+   QUALITY MENU
+═══════════════════════════════════════════════ */
+function buildQualityMenu(levels) {
+let html = '<div class="quality-opt on" data-level="-1" onclick="selectQuality(-1, this)">';
+html += '<span class="quality-opt-left"><i class="fas fa-bolt"></i> تلقائي</span><span>Auto</span></div>';
 
-/* ═══ PLAYER CONTROLS ═══ */
-function togPP(){const v=$('vid');if(v.paused){v.play();playing=true}else{v.pause();playing=false}updPP()}
-function updPP(){$('ppBtn').innerHTML=`<i class="fas fa-${playing?'pause':'play'}"></i>`}
-function stopVid(){if(hls){hls.destroy();hls=null}const v=$('vid');v.pause();v.removeAttribute('src');v.load();playing=false;$('pw').classList.remove('on');$('homeV').style.display='block'}
-function skip(s){const v=$('vid');v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+s))}
-function seekVid(e){const v=$('vid');if(!v.duration)return;const r=e.currentTarget.getBoundingClientRect();v.currentTime=((e.clientX-r.left)/r.width)*v.duration}
-function togMute(){const v=$('vid');v.muted=!v.muted;$('muteBtn').innerHTML=`<i class="fas fa-volume-${v.muted?'xmark':'high'}"></i>`}
-function goFull(){const f=$('pf');if(document.fullscreenElement)document.exitFullscreen();else f.requestFullscreen()}
+const seen = new Set();
+for (let i = levels.length - 1; i >= 0; i--) {
+const height = levels[i].height;
+if (seen.has(height)) continue;
+seen.add(height);
+
+let badge = '';
+if (height >= 2160) badge = '<span class="quality-badge uhd">4K</span>';
+else if (height >= 1080) badge = '<span class="quality-badge fhd">FHD</span>';
+else if (height >= 720) badge = '<span class="quality-badge hd">HD</span>';
+else badge = '<span class="quality-badge sd">SD</span>';
+
+const bitrate = Math.round(levels[i].bitrate / 1000);
+html += '<div class="quality-opt" data-level="' + i + '" onclick="selectQuality(' + i + ', this)">';
+html += '<span class="quality-opt-left">' + badge + ' ' + height + 'p</span>';
+html += '<span>' + bitrate + 'k</span></div>';
+}
+
+$('qualityMenu').innerHTML = html;
+}
+
+function selectQuality(level, element) {
+if (!hlsInstance) return;
+
+hlsInstance.currentLevel = level;
+
+document.querySelectorAll('.quality-opt').forEach(function(opt) {
+opt.classList.remove('on');
+});
+element.classList.add('on');
+
+$('qualityLabel').textContent = level === -1 ? 'Auto' : hlsInstance.levels[level].height + 'p';
+$('qualityMenu').classList.remove('on');
+
+showToast(level === -1 ? 'الجودة: تلقائي' : 'الجودة: ' + hlsInstance.levels[level].height + 'p', 'fa-sliders');
+}
+
+function toggleQualityMenu() {
+$('qualityMenu').classList.toggle('on');
+}
+
+// Close quality menu on outside click
+document.addEventListener('click', function(e) {
+if (!e.target.closest('.quality-picker')) {
+$('qualityMenu').classList.remove('on');
+}
+});
+
+/* ═══════════════════════════════════════════════
+   PLAYER CONTROLS
+═══════════════════════════════════════════════ */
+function togglePlayPause() {
+const video = $('videoEl');
+if (video.paused) {
+video.play();
+isPlaying = true;
+} else {
+video.pause();
+isPlaying = false;
+}
+updatePlayPauseBtn();
+}
+
+function updatePlayPauseBtn() {
+$('playPauseBtn').innerHTML = '<i class="fas fa-' + (isPlaying ? 'pause' : 'play') + '"></i>';
+}
+
+function stopVideo() {
+if (hlsInstance) {
+hlsInstance.destroy();
+hlsInstance = null;
+}
+const video = $('videoEl');
+video.pause();
+video.removeAttribute('src');
+video.load();
+isPlaying = false;
+$('playerWrap').classList.remove('on');
+$('homeView').style.display = 'block';
+}
+
+function skipTime(seconds) {
+const video = $('videoEl');
+video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
+}
+
+function seekVideo(event) {
+const video = $('videoEl');
+if (!video.duration) return;
+const rect = event.currentTarget.getBoundingClientRect();
+video.currentTime = ((event.clientX - rect.left) / rect.width) * video.duration;
+}
+
+function toggleMute() {
+const video = $('videoEl');
+video.muted = !video.muted;
+$('muteBtn').innerHTML = '<i class="fas fa-volume-' + (video.muted ? 'xmark' : 'high') + '"></i>';
+}
+
+function toggleFullscreen() {
+const frame = $('playerFrame');
+if (document.fullscreenElement) {
+document.exitFullscreen();
+} else {
+frame.requestFullscreen();
+}
+}
 
 // Progress update
-setInterval(()=>{
-const v=$('vid');if(v.duration&&isFinite(v.duration)){
-$('cpF').style.width=(v.currentTime/v.duration*100)+'%';
-const m=Math.floor(v.currentTime/60),s=Math.floor(v.currentTime%60).toString().padStart(2,'0');
-$('tDisp').textContent=m+':'+s;
+setInterval(function() {
+const video = $('videoEl');
+if (video.duration && isFinite(video.duration)) {
+$('progressFill').style.width = (video.currentTime / video.duration * 100) + '%';
+const minutes = Math.floor(video.currentTime / 60);
+const seconds = Math.floor(video.currentTime % 60).toString().padStart(2, '0');
+$('timeDisplay').textContent = minutes + ':' + seconds;
 }
-},300);
+}, 300);
 
 // Keyboard shortcuts
-document.addEventListener('keydown',e=>{
-if(e.target.tagName==='INPUT')return;
-const v=$('vid');
-switch(e.code){
-case'Space':e.preventDefault();togPP();break;
-case'ArrowRight':skip(10);break;
-case'ArrowLeft':skip(-10);break;
-case'KeyF':goFull();break;
-case'KeyM':togMute();break;
-case'Escape':if(document.fullscreenElement)document.exitFullscreen();break;
+document.addEventListener('keydown', function(e) {
+if (e.target.tagName === 'INPUT') return;
+
+switch (e.code) {
+case 'Space':
+e.preventDefault();
+togglePlayPause();
+break;
+case 'ArrowRight':
+skipTime(10);
+break;
+case 'ArrowLeft':
+skipTime(-10);
+break;
+case 'KeyF':
+toggleFullscreen();
+break;
+case 'KeyM':
+toggleMute();
+break;
+case 'Escape':
+if (document.fullscreenElement) document.exitFullscreen();
+break;
 }
 });
 
-/* ═══ NAVIGATION ═══ */
-function goHome(){actC=null;$('homeV').style.display='block';$('pw').classList.remove('on');$('secT').textContent=mode==='tv'?'جميع القنوات':'جميع محطات الراديو';renderCL();loadAll();closeSB()}
-function selC(c){actC=c;const meta=mode==='tv'?tvM:radM;$('secT').textContent=fl(c)+' '+meta[c].country;$('homeV').style.display='block';$('pw').classList.remove('on');renderCL();loadC(c);closeSB()}
-function setMode(m){mode=m;document.querySelectorAll('.msw button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));actC=null;$('secT').textContent=m==='tv'?'جميع القنوات':'جميع محطات الراديو';renderCL();loadAll()}
-function togSB(){const sb=$('sb'),ov=$('sbOv');if(window.innerWidth<=1024){sb.classList.toggle('open');ov.classList.toggle('on')}else sb.classList.toggle('collapsed')}
-function closeSB(){$('sb').classList.remove('open');$('sbOv').classList.remove('on')}
-
-/* ═══ SEARCH ═══ */
-function doSearch(){const q=$('sIn').value.trim().toLowerCase();if(!q)return;
-const r=chs.filter(ch=>ch.name.toLowerCase().includes(q)||ch._n.toLowerCase().includes(q)||(ch.languages||[]).some(l=>ln(l).toLowerCase().includes(q)));
-$('secT').textContent='نتائج: "'+q+'"';renderGrid(r)}
-
-/* ═══ FILTERS ═══ */
-function fCat(cat,el){document.querySelectorAll('.cp').forEach(c=>c.classList.remove('on'));el.classList.add('on');
-if(cat==='all'){renderGrid(chs);return}
-const kw={news:['news','أخبار','al jazeera','bbc','cnn','sky news','france24','msnbc','al arabiya','dw','rt','nhk','abc news','fox news'],sports:['sport','رياضة','bein','espn','dazn','eurosport','fifa','nba','ufc','sky sport','football','soccer'],ent:['entertainment','ترفيه','mbc','rotana','osn','showtime','comedy','drama','series','مسلسل'],music:['music','موسيقى','mtv','vh1','trace','fm','radio','hits','pop','rock','jazz','hip hop'],kids:['kids','أطفال','cartoon','nickelodeon','disney','junior','baby','anime','كرتون'],rel:['religious','ديني','quran','قرآن','church','islam','christian','gospel','sunna','إذاعة القرآن'],movies:['movie','فيلم','cinema','سينما','film','hollywood','bollywood','action','thriller']};
-const terms=kw[cat]||[],filtered=chs.filter(ch=>{const n=ch.name.toLowerCase();return terms.some(t=>n.includes(t))});
-$('secT').textContent={news:'الأخبار',sports:'الرياضة',ent:'الترفيه',music:'الموسيقى',kids:'الأطفال',rel:'الدينية',movies:'الأفلام'}[cat]||cat;
-renderGrid(filtered)}
-
-/* ═══ FAVORITES ═══ */
-function togFav(id){const i=favs.indexOf(id);if(i>=0){favs.splice(i,1);toast('أُزيلت من المفضلة')}else{favs.push(id);toast('أُضيفت للمفضلة')}localStorage.setItem('mf',JSON.stringify(favs));renderGrid(chs)}
-function togFavCur(){if(actCh)togFav(actCh.nanoid)}
-function showFavs(){const f=chs.filter(ch=>favs.includes(ch.nanoid));$('secT').textContent='❤️ المفضلة';renderGrid(f);closeSB()}
-
-/* ═══ RECENT ═══ */
-function showRecent(){
-const ids=new Set(recent.map(r=>r.id));
-const f=chs.filter(ch=>ids.has(ch.nanoid));
-$('secT').textContent='⏱️ شاهدت مؤخراً';renderGrid(f);closeSB();
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+function goHome() {
+activeCountry = null;
+$('homeView').style.display = 'block';
+$('playerWrap').classList.remove('on');
+$('sectionTitle').textContent = currentMode === 'tv' ? 'جميع القنوات' : 'جميع محطات الراديو';
+renderCountryList();
+loadAllChannels();
+closeSidebar();
 }
 
-/* ═══ RANDOM ═══ */
-function rndPlay(){if(chs.length)play(Math.random()*chs.length|0)}
+function selectCountry(code) {
+activeCountry = code;
+const meta = currentMode === 'tv' ? tvMetadata : radioMetadata;
+const info = meta[code];
 
-/* ═══ HELPERS ═══ */
-function $(id){return document.getElementById(id)}
-function showL(v){$('loader').classList.toggle('on',v)}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2500)}
+$('sectionTitle').textContent = getFlag(code) + ' ' + info.country;
+$('homeView').style.display = 'block';
+$('playerWrap').classList.remove('on');
+
+renderCountryList();
+loadCountryChannels(code);
+closeSidebar();
+}
+
+function setMode(mode) {
+currentMode = mode;
+
+document.querySelectorAll('.mode-sw button').forEach(function(btn) {
+btn.classList.toggle('on', btn.dataset.mode === mode);
+});
+
+activeCountry = null;
+$('sectionTitle').textContent = mode === 'tv' ? 'جميع القنوات' : 'جميع محطات الراديو';
+renderCountryList();
+loadAllChannels();
+}
+
+function toggleSidebar() {
+const sidebar = $('sidebar');
+const overlay = $('sidebarOverlay');
+
+if (window.innerWidth <= 1024) {
+sidebar.classList.toggle('open');
+overlay.classList.toggle('on');
+} else {
+sidebar.classList.toggle('collapsed');
+}
+}
+
+function closeSidebar() {
+$('sidebar').classList.remove('open');
+$('sidebarOverlay').classList.remove('on');
+}
+
+/* ═══════════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════════ */
+function doSearch() {
+const query = $('searchInput').value.trim().toLowerCase();
+if (!query) return;
+
+const results = allChannels.filter(function(ch) {
+return ch.name.toLowerCase().includes(query) ||
+ch._countryName.toLowerCase().includes(query) ||
+(ch.languages || []).some(function(l) {
+return getLangName(l).toLowerCase().includes(query);
+});
+});
+
+$('sectionTitle').textContent = 'نتائج: "' + query + '"';
+renderChannels(results);
+}
+
+/* ═══════════════════════════════════════════════
+   FILTERS
+═══════════════════════════════════════════════ */
+function filterCategory(category, element) {
+document.querySelectorAll('.chip').forEach(function(chip) {
+chip.classList.remove('on');
+});
+element.classList.add('on');
+
+if (category === 'all') {
+renderChannels(allChannels);
+return;
+}
+
+const keywords = {
+news: ['news', 'أخبار', 'al jazeera', 'bbc', 'cnn', 'sky news', 'france24', 'msnbc', 'al arabiya', 'dw', 'rt', 'nhk', 'abc news', 'fox news'],
+sports: ['sport', 'رياضة', 'bein', 'espn', 'dazn', 'eurosport', 'fifa', 'nba', 'ufc', 'sky sport', 'football', 'soccer'],
+entertainment: ['entertainment', 'ترفيه', 'mbc', 'rotana', 'osn', 'showtime', 'comedy', 'drama', 'series', 'مسلسل'],
+music: ['music', 'موسيقى', 'mtv', 'vh1', 'trace', 'fm', 'radio', 'hits', 'pop', 'rock', 'jazz', 'hip hop'],
+kids: ['kids', 'أطفال', 'cartoon', 'nickelodeon', 'disney', 'junior', 'baby', 'anime', 'كرتون'],
+religious: ['religious', 'ديني', 'quran', 'قرآن', 'church', 'islam', 'christian', 'gospel', 'sunna', 'إذاعة القرآن'],
+movies: ['movie', 'فيلم', 'cinema', 'سينما', 'film', 'hollywood', 'bollywood', 'action', 'thriller']
+};
+
+const terms = keywords[category] || [];
+const filtered = allChannels.filter(function(ch) {
+const name = ch.name.toLowerCase();
+return terms.some(function(term) {
+return name.includes(term);
+});
+});
+
+const categoryNames = {
+news: 'الأخبار',
+sports: 'الرياضة',
+entertainment: 'الترفيه',
+music: 'الموسيقى',
+kids: 'الأطفال',
+religious: 'الدينية',
+movies: 'الأفلام'
+};
+
+$('sectionTitle').textContent = categoryNames[category] || category;
+renderChannels(filtered);
+}
+
+/* ═══════════════════════════════════════════════
+   FAVORITES
+═══════════════════════════════════════════════ */
+function toggleFavorite(id) {
+const index = favorites.indexOf(id);
+if (index >= 0) {
+favorites.splice(index, 1);
+showToast('أُزيلت من المفضلة', 'fa-heart-crack');
+} else {
+favorites.push(id);
+showToast('أُضيفت للمفضلة', 'fa-heart');
+}
+localStorage.setItem('mimer_favs', JSON.stringify(favorites));
+updateFavCount();
+renderChannels(allChannels);
+}
+
+function toggleFavCurrent() {
+if (activeChannel) toggleFavorite(activeChannel.nanoid);
+}
+
+function showFavorites() {
+const favChannels = allChannels.filter(function(ch) {
+return favorites.includes(ch.nanoid);
+});
+$('sectionTitle').textContent = 'المفضلة';
+renderChannels(favChannels);
+closeSidebar();
+}
+
+function updateFavCount() {
+$('favCount').textContent = favorites.length;
+}
+
+/* ═══════════════════════════════════════════════
+   RECENT
+═══════════════════════════════════════════════ */
+function showRecent() {
+const recentIds = new Set(recentChannels.map(function(r) { return r.id; }));
+const recentList = allChannels.filter(function(ch) {
+return recentIds.has(ch.nanoid);
+});
+$('sectionTitle').textContent = 'شاهدت مؤخراً';
+renderChannels(recentList);
+closeSidebar();
+}
+
+/* ═══════════════════════════════════════════════
+   RANDOM
+═══════════════════════════════════════════════ */
+function playRandom() {
+if (allChannels.length) {
+playChannel(Math.random() * allChannels.length | 0);
+}
+}
+
+/* ═══════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════ */
+function $(id) {
+return document.getElementById(id);
+}
+
+function showLoader(show) {
+$('loader').classList.toggle('on', show);
+}
+
+function showToast(message, icon) {
+const toast = $('toast');
+$('toastText').textContent = message;
+toast.querySelector('i').className = 'fas ' + (icon || 'fa-check-circle');
+toast.classList.add('on');
+clearTimeout(toast._timeout);
+toast._timeout = setTimeout(function() {
+toast.classList.remove('on');
+}, 2500);
+}
 </script>
 </body>
 </html>
